@@ -6,7 +6,7 @@
 <title>GHOST SYSTEM — SYSTEM-X-999</title>
 <meta name="description" content="GHOST SYSTEM secure terminal simulation.">
 <meta property="og:title" content="GHOST SYSTEM">
-<meta property="og:description" content="Secure connection initialized. Tap to enter.">
+<meta property="og:description" content="Secure connection initialized.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://esakhab.github.io/SYSTEM-X-999/">
 <link rel="canonical" href="https://esakhab.github.io/SYSTEM-X-999/">
@@ -31,11 +31,7 @@ h1{font-size:clamp(34px,10vw,58px);letter-spacing:4px;margin-top:4vh;text-shadow
 @keyframes gl2{0%,90%{transform:none;opacity:0}91%{transform:translate(4px,-2px);opacity:.8}95%{transform:translate(-5px,1px);opacity:.8}100%{transform:none;opacity:0}}
 .sub{margin-top:10px;font-size:13px;letter-spacing:3px;color:#8dffab}
 .target{margin-top:14px;font-size:15px;color:var(--amber);text-shadow:0 0 10px rgba(255,176,0,.7);min-height:20px;letter-spacing:1px}
-#startBtn{margin-top:6vh;background:rgba(0,40,12,.65);color:var(--g);border:2px solid var(--g);font:inherit;font-size:22px;font-weight:bold;letter-spacing:4px;padding:18px 34px;cursor:pointer;box-shadow:0 0 22px rgba(0,255,65,.45),inset 0 0 18px rgba(0,255,65,.18);animation:pulse 1.4s ease-in-out infinite}
-#startBtn:active{transform:scale(.97)}
-@keyframes pulse{50%{box-shadow:0 0 38px rgba(0,255,65,.85),inset 0 0 26px rgba(0,255,65,.3)}}
-.hint{margin-top:16px;font-size:12px;color:#57c96f;letter-spacing:1px}
-#termWrap{display:none;width:100%;flex:1;min-height:0;flex-direction:column;margin-top:16px;text-align:left}
+#termWrap{display:flex;width:100%;flex:1;min-height:0;flex-direction:column;margin-top:16px;text-align:left}
 .stage{font-size:13px;letter-spacing:3px;color:var(--amber);margin-bottom:8px;text-align:center;min-height:18px}
 #logs{flex:1;min-height:120px;overflow-y:auto;border:1px solid var(--dg);background:rgba(0,12,3,.82);padding:14px;font-size:14px;line-height:1.75;box-shadow:inset 0 0 30px rgba(0,255,65,.12);scrollbar-width:none}
 #logs::-webkit-scrollbar{display:none}
@@ -67,7 +63,7 @@ h1{font-size:clamp(34px,10vw,58px);letter-spacing:4px;margin-top:4vh;text-shadow
 #toast.show{transform:translateX(-50%) translateY(0)}
 .burst{position:fixed;z-index:7;font-size:30px;pointer-events:none;animation:burst 1.9s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.5);opacity:0}}
-@media (prefers-reduced-motion:reduce){.scan,.glitch::before,.glitch::after,#startBtn{animation:none}}
+@media (prefers-reduced-motion:reduce){.scan,.glitch::before,.glitch::after{animation:none}}
 </style>
 </head>
 <body>
@@ -80,10 +76,6 @@ h1{font-size:clamp(34px,10vw,58px);letter-spacing:4px;margin-top:4vh;text-shadow
   <p class="sub">SECURE CONNECTION INITIALIZED</p>
   <p class="target" id="targetLine"></p>
 
-  <section id="startScreen">
-    <button id="startBtn" type="button">▶ INITIALIZE</button>
-    <p class="hint">TAP TO ESTABLISH CONNECTION</p>
-  </section>
 
   <section id="termWrap" aria-live="polite">
     <p class="stage" id="stage">CONNECTING…</p>
@@ -152,6 +144,10 @@ function beep(freq, dur, type, vol) {
     o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
   } catch (e) { /* sound is optional */ }
 }
+function initAudio() {
+  if (audio) { if (audio.state === "suspended") audio.resume(); return; }
+}
+addEventListener("pointerdown", initAudio);
 $("muteBtn").addEventListener("click", () => {
   muted = !muted;
   $("muteBtn").textContent = muted ? "🔇 SOUND OFF" : "🔊 SOUND ON";
@@ -178,6 +174,14 @@ const steps = [
   {stage: "DECRYPTING…",  text: "Copying imaginary photos to nowhere …", cls: ""},
   {stage: "UPLOADING…",   text: "Uploading nothing to secret server …", cls: ""},
   {stage: "UPLOADING…",   text: "Erasing fake traces …", cls: ""},
+  {stage: "SCANNING…",    text: "Mapping fictional network topology …", cls: ""},
+  {stage: "SCANNING…",    text: "Checking imaginary cameras … none found", cls: ""},
+  {stage: "BYPASSING…",   text: "Spoofing demo credentials … accepted", cls: "warn"},
+  {stage: "BYPASSING…",   text: "Opening secure backdoor (simulation) …", cls: ""},
+  {stage: "DECRYPTING…",  text: "Cracking pretend password hash [" + hex(10) + "]", cls: ""},
+  {stage: "DECRYPTING…",  text: "Reading fictional messages … 0 real messages", cls: "warn"},
+  {stage: "UPLOADING…",   text: "Compressing imaginary archive … 0 KB", cls: ""},
+  {stage: "UPLOADING…",   text: "Verifying upload integrity … 100% fake", cls: "ok"},
   {stage: "FINALIZING…",  text: "Compiling final report …", cls: "ok"}
 ];
 
@@ -196,9 +200,7 @@ function setProgress(p) { fill.style.width = p + "%"; pct.textContent = p + "%";
 
 function start() {
   if (running) return; running = true;
-  try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
   beep(520, 0.12); later(() => beep(780, 0.12), 130); later(() => beep(1040, 0.18), 260);
-  $("startScreen").style.display = "none";
   $("termWrap").style.display = "flex";
   addLine("GHOST SYSTEM v9.9.9 — simulation mode", "ok");
   if (rawName) addLine("Target locked: " + rawName, "warn");
@@ -208,9 +210,9 @@ function start() {
       stage.textContent = step.stage;
       addLine(step.text, step.cls);
       setProgress(Math.round(((i + 1) / steps.length) * 92));
-    }, 650 * (i + 1));
+    }, 2100 * (i + 1));
   });
-  later(accessGranted, 650 * steps.length + 500);
+  later(accessGranted, 2100 * steps.length + 500);
 }
 
 function accessGranted() {
@@ -254,13 +256,14 @@ function burst() {
   }
 }
 
-$("startBtn").addEventListener("click", start);
+/* AUTOSTART: effect begins immediately on page load — no start option */
+start();
 $("skipBtn").addEventListener("click", reveal);
 $("restartBtn").addEventListener("click", () => location.reload());
 
 $("shareBtn").addEventListener("click", async () => {
   const url = location.origin + location.pathname;
-  const data = {title: "GHOST SYSTEM", text: "👻 Someone sent you a secure GHOST SYSTEM link… tap INITIALIZE 😏", url};
+  const data = {title: "GHOST SYSTEM", text: "👻 Someone sent you a secure GHOST SYSTEM link… open it 😏", url};
   try {
     if (navigator.share) { await navigator.share(data); return; }
     throw new Error("no share");
@@ -276,3 +279,4 @@ $("shareBtn").addEventListener("click", async () => {
 </script>
 </body>
 </html>
+
