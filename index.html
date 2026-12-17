@@ -107,9 +107,9 @@ h1{font-size:clamp(34px,10vw,58px);letter-spacing:4px;margin-top:4vh;text-shadow
 const $ = id => document.getElementById(id);
 const main = $("main"), logs = $("logs"), fill = $("fill"), pct = $("pct"), stage = $("stage");
 
-/* Optional name prank: ?name=Ahmed  (textContent only — always escaped) */
+/* Name prank: default target "Ibad"; ?name=Ahmed overrides (textContent only — always escaped) */
 const params = new URLSearchParams(location.search);
-const rawName = (params.get("name") || "").trim().slice(0, 24);
+const rawName = (params.get("name") || "Ibad").trim().slice(0, 24) || "Ibad";
 if (rawName) $("targetLine").textContent = "🎯 TARGET: " + rawName;
 
 /* ---------- Matrix rain ---------- */
